@@ -1,0 +1,65 @@
+QWidget { color: @text; font-family: "Segoe UI"; font-size: 13px; }
+QMainWindow, QDialog, QWidget#Root, QWidget#Page { background: @window; }
+QFrame#Sidebar { background: @sidebar; border-right: 1px solid @border; }
+QFrame#Card, QFrame#Hero { background: @card; border: 1px solid @border; border-radius: 12px; }
+QFrame#Hero { border-radius: 14px; }
+QLabel { background: transparent; }
+QLabel#Brand { font-size: 18px; font-weight: 700; }
+QLabel#Eyebrow { color: @muted; font-size: 12px; }
+QLabel#Title { font-size: 31px; font-weight: 650; }
+QLabel#Subtitle, QLabel#Muted, QLabel#Footer { color: @muted; }
+QLabel#CardTitle { font-size: 16px; font-weight: 650; }
+QLabel#Temp { font-size: 76px; font-weight: 600; }
+QLabel#Metric { font-size: 15px; font-weight: 600; }
+QLabel#Badge { color: @muted; background: @hover; padding: 5px 10px; border-radius: 7px; }
+QLabel#Badge[online="true"] { color: @accent; background: @selection; }
+QLabel#Footer[error="true"] { color: @error; }
+QLabel#HelpText { font-size: 14px; color: @muted; }
+QPushButton, QToolButton {
+    background: @card; border: 1px solid @border; border-radius: 7px;
+    padding: 6px 12px; font-weight: 600; min-height: 23px;
+}
+QPushButton:hover, QToolButton:hover { background: @hover; }
+QPushButton:pressed, QToolButton:pressed { background: @selection; }
+QPushButton:disabled, QToolButton:disabled { background: @field; color: @disabled; border-color: @border; }
+QPushButton:focus, QToolButton:focus { border-color: @accent; }
+QPushButton#Primary { background: @action; border-color: @action; color: @on_action; }
+QPushButton#Primary:hover { background: @action_hover; border-color: @action_hover; }
+QPushButton#Primary:focus { border-color: @text; }
+QPushButton#Primary:disabled { background: @field; border-color: @border; color: @disabled; }
+QPushButton#Stop { color: @error; }
+QPushButton#Stop:hover { background: @error_fill; }
+QPushButton#Stop:disabled { color: @disabled; }
+QPushButton#Nav, QToolButton#Nav {
+    background: transparent; border: 1px solid transparent; text-align: left;
+    min-height: 22px; padding: 6px 10px; font-weight: 500;
+}
+QPushButton#Nav:hover, QToolButton#Nav:hover { background: @hover; }
+QPushButton#Nav:checked, QToolButton#Nav:checked { background: @selection; color: @accent; font-weight: 650; }
+QPushButton#Nav:focus, QToolButton#Nav:focus { border-color: @accent; }
+QPushButton#Day:checked, QPushButton#Toggle:checked {
+    background: @selection; border-color: @border; color: @accent;
+}
+QLineEdit, QComboBox, QSpinBox, QTimeEdit, QDateEdit {
+    background: @field; color: @text; border: 1px solid @border;
+    border-radius: 7px; padding: 5px 8px; min-height: 23px; selection-background-color: @selection;
+}
+QComboBox, QSpinBox, QTimeEdit, QDateEdit { padding-right: 25px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTimeEdit:focus, QDateEdit:focus { border-color: @accent; }
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QTimeEdit:disabled, QDateEdit:disabled { color: @disabled; }
+QComboBox QAbstractItemView { background: @card; color: @text; selection-background-color: @selection; padding: 4px; }
+QAbstractScrollArea { background: transparent; border: none; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: @border; border-radius: 4px; min-height: 26px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QTableWidget { background: @field; alternate-background-color: @card; border: 1px solid @border; border-radius: 7px; gridline-color: @border; }
+QTableWidget::item { padding: 6px; }
+QTableWidget::item:selected { background: @selection; color: @text; }
+QHeaderView::section { background: @hover; color: @text; border: none; padding: 7px; }
+QMenu { background: @card; border: 1px solid @border; padding: 5px; }
+QMenu::item { padding: 7px 22px; }
+QMenu::item:selected { background: @selection; color: @text; }
+QMenu::item:disabled { color: @disabled; }
+QMenu::separator { height: 1px; background: @border; margin: 4px 8px; }
+QToolTip { color: @text; background: @card; border: 1px solid @border; padding: 4px; }
