@@ -15,6 +15,12 @@ A Windows app for Polaris IQ Home kettles that support the local Syncleo protoco
 
 The sharing link grants access to the kettle. Its token is encrypted with Windows DPAPI and stored in the current user's Windows profile. The app keeps the token, selected temperature, and schedules separately for each kettle.
 
+## Ethernet fallback
+
+Polaris Desk saves the kettle's address and port after a successful connection. If mDNS discovery stops working, the app tries the saved address and authenticates again with the IQ Home token.
+
+The first connection on a new PC may require a network where mDNS is available. If the kettle is not discovered over Ethernet, try connecting the PC to home Wi-Fi until the app shows the temperature. You can then switch back to Ethernet if the kettle is reachable at the same address. Rediscover the kettle if its address changes.
+
 ## Help and appearance
 
 **Как подключить** (How to connect) covers Wi-Fi setup, getting a link from IQ Home, and checking the connection. The **Тема** (Theme) menu offers dark, light, and gray themes. Your choice is saved between launches. **О программе** (About) shows the app version, links to the author's profile, and protocol references.

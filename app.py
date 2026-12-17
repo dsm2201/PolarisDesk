@@ -26,11 +26,11 @@ from profiles import UNKNOWN, lookup
 import settings
 from syncleo import (
     BACKLIGHT, CHILD_LOCK, MODES, MODE, NIGHT, PRESETS, PROGRAM, SOUND, START_MODES, TARGET,
-    DeviceWorker, Request, heat_commands, validate_request,
+    DeviceWorker, Request, cached_endpoint, endpoint_settings, heat_commands, validate_request,
 )
 
 APP_NAME = "Polaris Desk"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.1"
 GITHUB_PROFILE = "https://github.com/dsm2201"
 PAGE_TITLES = ("Чайник", "Свет и звук", "Расписание", "Устройство", "Как подключить", "О программе")
 DAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
@@ -612,7 +612,9 @@ class MainWindow(QMainWindow):
             ("Если подключение не получилось",
              "«Чайник пока не найден» — проверьте, что он на включённой базе и виден в IQ Home. "
              "Гостевая сеть и изоляция клиентов могут мешать обнаружению. После проверки нажмите "
-             "«Переподключиться».\n\n"
+             "«Переподключиться». Если поиск mDNS не сработает, Polaris Desk попробует последний "
+             "адрес, сохранённый после успешного подключения. Если адрес чайника изменился, "
+             "временно подключите компьютер по Wi-Fi и повторите поиск.\n\n"
              "«Чайник отклонил токен» — получите новую ссылку в IQ Home и вставьте её через "
              "«Добавить по ссылке…». Для того же чайника приложение обновит доступ.\n\n"
              "При статусе «только показ состояния» доступны показания. Набор команд зависит от типа устройства."),
@@ -787,7 +789,8 @@ class MainWindow(QMainWindow):
         self.events = Queue()
         mac = self.store.get("active", "")
         self.configure_profile(self.device.get("type"))
-        self.worker = DeviceWorker(mac, settings.get_token(self.device), self.events, self.device.get("type"))
+        self.worker = DeviceWorker(mac, settings.get_token(self.device), self.events, self.device.get("type"),
+                                   cached_endpoint(self.device.get("endpoint")))
         self.worker.start()
         self.render()
 
@@ -824,6 +827,10 @@ class MainWindow(QMainWindow):
             elif kind == "online":
                 self.connected, self.connecting = True, False
                 self.readings.update(endpoint=f"{data.ip}:{data.port}", firmware=data.firmware)
+                value = endpoint_settings(data)
+                if self.device.get("endpoint") != value:
+                    self.device["endpoint"] = value
+                    settings.save(self.store)
                 if self.device.get("type") is None:
                     self.device["type"] = data.device_type
                     settings.save(self.store)

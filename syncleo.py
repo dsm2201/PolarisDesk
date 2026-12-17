@@ -44,6 +44,30 @@ class Endpoint(NamedTuple):
     device_type: int
 
 
+def endpoint_settings(endpoint: Endpoint) -> dict:
+    return {"ip": endpoint.ip, "port": endpoint.port, "public": endpoint.public.hex(),
+            "firmware": endpoint.firmware, "device_type": endpoint.device_type}
+
+
+def cached_endpoint(values: dict | None) -> Endpoint | None:
+    if not isinstance(values, dict):
+        return None
+    try:
+        address = ipaddress.IPv4Address(values["ip"])
+        port = values["port"]
+        public = bytes.fromhex(values["public"])
+        firmware = values["firmware"]
+        device_type = values["device_type"]
+        if (not address.is_private or address.is_loopback or address.is_unspecified
+                or type(port) is not int or not 1 <= port <= 65535
+                or len(public) != 32 or not isinstance(firmware, str)
+                or type(device_type) is not int or not 1 <= device_type <= 99999):
+            return None
+        return Endpoint(str(address), port, public, firmware, device_type)
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 @dataclass(frozen=True)
 class Request:
     label: str
@@ -259,10 +283,12 @@ class Connection:
 
 
 class DeviceWorker(threading.Thread):
-    def __init__(self, mac: str, token: bytes, events: Queue, expected_type: int | None = None):
+    def __init__(self, mac: str, token: bytes, events: Queue, expected_type: int | None = None,
+                 fallback: Endpoint | None = None):
         super().__init__(daemon=True, name="Syncleo")
         self.mac = mac
         self.expected_type = expected_type
+        self.fallback = fallback
         self.token = token
         self.events = events
         self.requests = Queue()
@@ -318,13 +344,19 @@ class DeviceWorker(threading.Thread):
                 connection = None
                 try:
                     self.emit("connecting", "Поиск чайника")
-                    endpoint = find_device(self.mac, discovery)
+                    try:
+                        endpoint = find_device(self.mac, discovery)
+                    except (DeviceError, OSError):
+                        if self.fallback is None:
+                            raise
+                        endpoint = self.fallback
                     if self.expected_type is not None and endpoint.device_type != self.expected_type:
                         raise DeviceError("Тип устройства в сети отличается от типа в ссылке")
                     if self.stop.is_set():
                         return
                     connection = Connection(endpoint, self.token, self.stop, self.emit)
                     connection.connect()
+                    self.fallback = endpoint
                     self.expected_type = endpoint.device_type
                     self.online.set()
                     self.emit("online", endpoint)
