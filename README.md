@@ -1,5 +1,9 @@
 # Polaris Desk
 
+**Русский** · [English](README.en.md)
+
+[Загрузить последнюю версию](https://github.com/dsm2201/PolarisDesk/releases/latest) · [GitHub автора](https://github.com/dsm2201)
+
 Windows-клиент для чайников Polaris IQ Home с локальным протоколом Syncleo. Polaris Desk находит чайник в сети по mDNS и подключается напрямую по UDP. Вход в аккаунт IQ Home на компьютере не требуется.
 
 ## Быстрый старт
